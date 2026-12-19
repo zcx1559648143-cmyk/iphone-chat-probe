@@ -49,13 +49,9 @@ final class CaptureProbe: NSObject, ObservableObject, SCContentSharingPickerObse
         let config = SCStreamConfiguration()
         config.width = 1170
         config.height = 2532
-        config.preservesAspectRatio = true
-        config.scalesToFit = true
-        config.minimumFrameInterval = CMTime(seconds: 1, preferredTimescale: 600)
-        config.queueDepth = 3
-        config.pixelFormat = kCVPixelFormatType_32BGRA
         config.capturesAudio = false
-        config.captureMicrophone = false
+        // iOS exposes fewer configuration knobs than macOS. Throttle OCR in consume().
+        // No microphone output is attached, and this probe requests no audio permissions.
         let next = SCStream(filter: filter, configuration: config, delegate: self)
         do {
             try next.addStreamOutput(self, type: .screen, sampleHandlerQueue: .main)
