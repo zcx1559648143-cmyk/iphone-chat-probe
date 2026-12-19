@@ -1,0 +1,12 @@
+build/
+*.ipa
+*.p12
+*.mobileprovision
+*.xcuserstate
+xcuserdata/
+ChatProbe.xcodeproj/
+App/Info.plist
+Keyboard/Info.plist
+App/ChatProbe.entitlements
+Keyboard/ProbeKeyboard.entitlements
+.DS_Store
