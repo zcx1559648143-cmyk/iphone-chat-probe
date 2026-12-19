@@ -1,6 +1,8 @@
 # iPhone 聊天识别验证 v0.1
 
-**这是尚未编译、尚未签名、尚未经过 iPhone 实测的源代码原型，不是可以直接安装的 App。**
+**源代码已通过 GitHub 云端 Xcode 编译，并生成包含 App 与键盘扩展的未签名 IPA；尚未签名或经过 iPhone 实测，不能直接安装。**
+
+[成功构建 #2 与安装包下载](https://github.com/zcx1559648143-cmyk/iphone-chat-probe/actions/runs/50492619723)。源代码提交为 `da735c5fbad7399d2785d5b3fbc1ed8a01bddbdb`。构建产物按工作流配置保留一天，过期后可手动重新构建。
 
 目标是先验证：主动开启一次系统屏幕共享后，手机能否持续识别微信画面；切到微信中的自定义键盘时，能否看到最近识别结果，并点击填入固定测试文字。通过这两个实测后才值得接入 AI。
 
@@ -19,11 +21,11 @@
 
 | 部分 | 用途 | 现状 |
 | --- | --- | --- |
-| App/CaptureProbe.swift | iOS 27 ScreenCaptureKit 采样，Vision 本地 OCR | 已写，未编译 |
-| Shared/ProbeSnapshot.swift | 与自身键盘共享一份最近文字，带会话、时间及过期判断 | 已写，未实测共享签名 |
-| Keyboard/KeyboardViewController.swift | 预览最近文字、固定测试按钮填入微信输入框 | 已写，未验证微信是否正常承载 |
-| project.yml | 生成含 App 和键盘扩展的 Xcode 工程 | 配置可解析，未执行 XcodeGen |
-| .github/workflows/build-unsigned.yml | 手动免费标准 runner 编译与打包 | 已准备，尚未云端执行 |
+| App/CaptureProbe.swift | iOS 27 ScreenCaptureKit 采样，Vision 本地 OCR | 编译通过，未实机采集 |
+| Shared/ProbeSnapshot.swift | 与自身键盘共享一份最近文字，带会话、时间及过期判断 | 编译通过，未实测共享签名 |
+| Keyboard/KeyboardViewController.swift | 预览最近文字、固定测试按钮填入微信输入框 | 编译通过，未验证微信是否正常承载 |
+| project.yml | 生成含 App 和键盘扩展的 Xcode 工程 | 云端 XcodeGen 生成通过 |
+| .github/workflows/build-unsigned.yml | 手动免费标准 runner 编译与打包 | 构建 #2 成功，未签名产物已生成 |
 
 原型只支持 iOS 27+ 和竖屏；按 iPhone 14 画面比例配置。识别区域避开状态栏和下方键盘，具体裁剪与识别速度需要实机调整。它只显示识别到的文字，不推断消息发送人，不自动绑定联系人，不保存完整历史，不生成 AI 回复。停止共享时清空当前文字；超过约 8 秒未更新时，键盘不再展示旧内容，也不能点击测试填入。
 
