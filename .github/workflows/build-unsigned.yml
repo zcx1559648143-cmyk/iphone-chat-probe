@@ -1,0 +1,41 @@
+name: Build local-only iPhone probe (unsigned)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unsigned-probe
+  cancel-in-progress: true
+jobs:
+  build:
+    # This starter intentionally does not run on private repos with metered compute.
+    if: github.event.repository.private == false
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Apple SDK
+        run: |
+          xcodebuild -version
+          sdk_major=$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)
+          test "$sdk_major" -ge 27 || { echo 'This probe requires the iOS 27 SDK.'; exit 1; }
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          xcodegen generate --spec project.yml
+          python3 scripts/check_project.py --generated
+      - name: Compile for iPhone, without signing credentials
+        run: |
+          set -o pipefail
+          xcodebuild -project ChatProbe.xcodeproj -scheme ChatProbe \
+            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            build | tee compile.log
+      - name: Package unsigned development payload
+        run: python3 scripts/package_unsigned.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChatProbe-unsigned-for-local-signing
+          path: build/ChatProbe-unsigned.ipa
+          retention-days: 1
+          if-no-files-found: error

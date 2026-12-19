@@ -1,0 +1,83 @@
+name: ChatProbe
+options:
+  bundleIdPrefix: dev.chatprobe
+  deploymentTarget:
+    iOS: '27.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.0'
+    SWIFT_STRICT_CONCURRENCY: minimal
+    TARGETED_DEVICE_FAMILY: '1'
+    MARKETING_VERSION: '0.1.0'
+    CURRENT_PROJECT_VERSION: '1'
+    PROBE_GROUP_ID: group.dev.chatprobe.localvalidation
+    CODE_SIGN_STYLE: Automatic
+targets:
+  ChatProbe:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.chatprobe.localvalidation
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: 聊天验证
+        ProbeAppGroup: $(PROBE_GROUP_ID)
+        UILaunchScreen: {}
+        UIBackgroundModes:
+          - screen-capture
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSScreenCaptureUsageDescription: 持续识别你主动共享的聊天画面，仅在手机本地显示测试结果。
+    entitlements:
+      path: App/ChatProbe.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(PROBE_GROUP_ID)
+    dependencies:
+      - target: ProbeKeyboard
+        embed: true
+      - sdk: ScreenCaptureKit.framework
+      - sdk: Vision.framework
+  ProbeKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Keyboard
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.chatprobe.localvalidation.keyboard
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: 聊天验证键盘
+        ProbeAppGroup: $(PROBE_GROUP_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: zh-Hans
+            RequestsOpenAccess: false
+    entitlements:
+      path: Keyboard/ProbeKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(PROBE_GROUP_ID)
+schemes:
+  ChatProbe:
+    build:
+      targets:
+        ChatProbe: all
+    run:
+      config: Debug
+    archive:
+      config: Release
